@@ -1,0 +1,227 @@
+% ctdstyle.sty -- style and helper commands for "The Joys of Compile Time Debugging"
+% Load after \documentclass[aspectratio=169,10pt,t]{beamer}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ctdstyle}[2026/12/19 Compile-time debugging talk style]
+
+\RequirePackage[T1]{fontenc}
+%\RequirePackage{lmodern}
+\RequirePackage{textcomp}
+\RequirePackage{xcolor}
+\RequirePackage{etoolbox}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{colortbl}
+\RequirePackage{tabularx}
+\RequirePackage{graphicx}
+\RequirePackage{listings}
+\RequirePackage{appendixnumberbeamer}
+
+%% ------------------------------------------------------------------ colors
+% All colors chosen for contrast: white on ctdblue is ~10:1, ctdaccent on ctdblue ~6:1.
+\definecolor{ctdblue}{HTML}{0A3280}     % panels: title, table of contents, block titles
+\definecolor{ctdaccent}{HTML}{FFD23F}   % current (sub)section in the table of contents
+\definecolor{ctdlight}{HTML}{E4EBF7}    % block bodies
+\definecolor{ctdred}{HTML}{A8001C}      % alert, strings, reflection operators
+\definecolor{ctdgreen}{HTML}{0B5E24}    % example blocks, comments
+\definecolor{ctdkw}{HTML}{00237A}       % code keywords
+\definecolor{ctdpp}{HTML}{6A2C91}       % preprocessor directives
+
+%% ------------------------------------------------------------------ beamer theme
+\useoutertheme[left,hideothersubsections]{sidebar}
+\setbeamersize{sidebar width left=3.2cm,
+               text margin left=2.5mm,
+               text margin right=2.5mm}
+\setbeamertemplate{navigation symbols}{}          % no pdf navigation items
+\setbeamertemplate{footline}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{items}[square]
+\setbeamertemplate{blocks}[default]               % no shadows, no rounded corners
+\setbeamertemplate{note page}[default]
+
+\setbeamercolor{normal text}{fg=black,bg=white}   % main area: black on white, sans serif
+\setbeamercolor{structure}{fg=ctdblue}
+\setbeamercolor{itemize item}{fg=ctdblue}
+\setbeamercolor{itemize subitem}{fg=ctdblue}
+\setbeamercolor{enumerate item}{fg=ctdblue}
+\setbeamercolor{alerted text}{fg=ctdred}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+
+% blocks: square boxes, blue title bar, light body
+\setbeamercolor{block title}{fg=white,bg=ctdblue}
+\setbeamercolor{block body}{fg=black,bg=ctdlight}
+\setbeamercolor{block title alerted}{fg=white,bg=ctdred}
+\setbeamercolor{block body alerted}{fg=black,bg=ctdred!10!white}
+\setbeamercolor{block title example}{fg=white,bg=ctdgreen}
+\setbeamercolor{block body example}{fg=black,bg=ctdgreen!10!white}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+
+% left side panel: white on blue, current (sub)section in yellow, only subsections of current section
+\setbeamercolor{sidebar}{fg=white,bg=ctdblue}
+\setbeamertemplate{sidebar canvas left}[vertical shading][top=ctdblue,bottom=ctdblue]
+\setbeamercolor{section in sidebar}{fg=ctdaccent}
+\setbeamercolor{section in sidebar shaded}{fg=white}
+\setbeamercolor{section in sidebar shaded}{fg=white}
+\setbeamercolor{subsection in sidebar}{fg=ctdaccent}
+\setbeamercolor{subsection in sidebar shaded}{fg=white}
+\setbeamercolor{title in sidebar}{fg=white,bg=ctdblue}
+\setbeamerfont{title in sidebar}{size=\scriptsize,series=\bfseries}
+\setbeamerfont{section in sidebar}{size=\footnotesize,series=\bfseries}
+\setbeamerfont{section in sidebar shaded}{size=\footnotesize,series=\bfseries}
+\setbeamerfont{subsection in sidebar}{size=\scriptsize,series=\mdseries}
+\setbeamerfont{subsection in sidebar shaded}{size=\scriptsize,series=\mdseries}
+
+\makeatletter
+\setbeamertemplate{sidebar left}{%
+  \vskip 1.2ex
+  \begin{beamercolorbox}[wd=\beamer@leftsidebar,sep=0.15cm,left]{title in sidebar}%
+    \usebeamerfont{title in sidebar}\inserttitle\par
+  \end{beamercolorbox}%
+  \vskip 1.5ex
+  \insertverticalnavigation{\beamer@leftsidebar}%
+  \vfill
+  \begin{beamercolorbox}[wd=\beamer@leftsidebar,sep=0.15cm,right]{title in sidebar}%
+    \usebeamerfont{title in sidebar}\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}%
+  \vskip 0.8ex
+}
+
+% frame title: black, bold, thin blue rule below, as little vertical space as possible
+\setbeamertemplate{frametitle}{%
+  \vskip-0.3ex
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vskip-0.4ex
+  {\color{ctdblue}\rule{\linewidth}{1pt}}\par
+  \vskip -1.2ex
+}
+
+% title page: white on blue
+\setbeamercolor{title page}{fg=white,bg=ctdblue}
+\setbeamertemplate{title page}{%
+  \vfill
+  \begin{beamercolorbox}[wd=\paperwidth,sep=1.2cm,left]{title page}
+    {\usebeamerfont{title}\LARGE\bfseries\inserttitle\par}
+    \ifx\insertsubtitle\@empty\else\vskip1.2ex{\large\insertsubtitle\par}\fi
+    \vskip 3ex
+    {\large\insertauthor\par}
+    \vskip 0.5ex
+    {\normalsize\insertinstitute\par}
+    \vskip 2ex
+    {\normalsize\insertdate\par}
+  \end{beamercolorbox}
+  \vfill
+}
+\makeatother
+
+%% ------------------------------------------------------------------ presenter notes
+% Usage in main.tex (preamble):  \ctdnotes{off}   -- notes are not created (default for the talk)
+%                                \ctdnotes{pages} -- one note page after each frame (print/PDF review)
+% Notes are written with \pnote{...} AFTER \end{frame} (works with every kind of frame).
+\newcommand{\ctdnotes}[1]{%
+  \ifstrequal{#1}{pages}{\setbeameroption{show notes}}{%
+    \setbeameroption{hide notes}}%
+}
+\newcommand{\pnote}[1]{\note[itemize]{#1}}
+
+%% ------------------------------------------------------------------ code listings
+\lstdefinelanguage{Cpp26}[11]{C++}{
+  morekeywords={concept,requires,consteval,constinit,char8_t,co_await,co_return,co_yield,
+                final,override,contract_assert,pre,post,import,export,module},
+  moredirectives={pragma,warning,embed},
+}
+
+\begingroup
+\catcode`\^=12 % the reflection operator ^^ must not be read as TeX's ^^-notation
+\lstdefinestyle{ctdcode}{%
+  language=Cpp26,
+  basicstyle=\ttfamily\scriptsize\color{black},
+  keywordstyle=\color{ctdkw}\bfseries,
+  directivestyle=\color{ctdpp}\bfseries,
+  commentstyle=\color{ctdgreen}\itshape,
+  stringstyle=\color{ctdred},
+  identifierstyle=\color{black},
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{black},
+  backgroundcolor=\color{white},
+  framexleftmargin=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  aboveskip=2pt,
+  belowskip=2pt,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  literate={^^}{{\textcolor{ctdred}{\textbf{\textasciicircum\textasciicircum}}}}2
+           {[:}{{\textcolor{ctdred}{\textbf{[:}}}}2
+           {:]}{{\textcolor{ctdred}{\textbf{:]}}}}2,
+}
+\endgroup
+
+\lstdefinestyle{ctdshell}{style=ctdcode,language=bash,literate={}}
+
+% compiler output: tiny, monospace, no highlighting
+\lstdefinestyle{ctderr}{%
+  basicstyle=\ttfamily\fontsize{6}{7}\selectfont\color{black},
+  frame=single,
+  rulecolor=\color{ctdred},
+  backgroundcolor=\color{white},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  aboveskip=2pt,
+  belowskip=2pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  framexleftmargin=3pt,
+}
+
+% Name of the source file shown below a listing, so the audience can find it in the repository.
+\newcommand{\srcref}[1]{\vspace{-0.6ex}\hfill{\fontsize{5}{5}\ttfamily\color{black!75}\detokenize{src/#1}}\par\vspace{-0.4ex}}
+
+% \cppsnip[listings options]{name}   -> the SLIDEBEGIN..SLIDEEND part of src/name.cpp
+% \cppfull[listings options]{name}   -> the complete file src/name.cpp
+\newcommand{\cppsnip}[2][]{%
+  \lstinputlisting[style=ctdcode,rangeprefix=//,linerange={SLIDEBEGIN}-{SLIDEEND},includerangemarker=false,#1]{src/#2.cpp}%
+  \srcref{#2.cpp}}
+\newcommand{\cppfull}[2][]{%
+  \lstinputlisting[style=ctdcode,#1]{src/#2.cpp}\srcref{#2.cpp}}
+\newcommand{\hppsnip}[2][]{%
+  \lstinputlisting[style=ctdcode,rangeprefix=//,linerange={SLIDEBEGIN}-{SLIDEEND},includerangemarker=false,#1]{src/#2.hpp}%
+  \srcref{#2.hpp}}
+
+% Compiler output.
+%   \errtext[opts]{name}      -> errors/name.txt at natural size (short messages)
+%   \errtextfit[opts]{name}   -> errors/name.txt typeset on a very wide page and shrunk to fit the
+%                                frame ("wall of text"): meant for recognition, not for reading.
+%                                Use  [firstline=1,lastline=60]  to choose the lines that are shown,
+%                                and \setlength{\ctderrwidth}{...} / \ctderrheight to tune the shrinking.
+\newlength{\ctderrwidth}\setlength{\ctderrwidth}{26cm}   % virtual page width the message is typeset on
+\newlength{\ctderrheight}                                % maximal height after shrinking
+\AtBeginDocument{\setlength{\ctderrheight}{0.80\textheight}}
+\newcommand{\errtext}[2][]{\lstinputlisting[style=ctderr,#1]{errors/#2.txt}}
+\newsavebox{\ctderrbox}
+\newcommand{\errtextfit}[2][]{%
+  \begin{lrbox}{\ctderrbox}%
+    \begin{minipage}{\ctderrwidth}%
+      \lstinputlisting[style=ctderr,#1]{errors/#2.txt}%
+    \end{minipage}%
+  \end{lrbox}%
+  \edef\ctderrscale{\fpeval{min(1, \linewidth/\wd\ctderrbox, \ctderrheight/(\ht\ctderrbox+\dp\ctderrbox))}}%
+  \par\noindent\hfill\scalebox{\ctderrscale}{\usebox{\ctderrbox}}\hfill\null\par}
+
+% inline code that tolerates underscores, <>, :: etc. (not for frame/section titles, not for ^^)
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\refl}{\texttt{\textasciicircum\textasciicircum}}   % the reflection operator
+\newcommand{\cpp}{C\texttt{++}}
+
+% two-column helper table with a header row (used for "side by side" comparisons)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hdrcell}[1]{\cellcolor{ctdblue}\color{white}\textbf{#1}}
+
+\endinput

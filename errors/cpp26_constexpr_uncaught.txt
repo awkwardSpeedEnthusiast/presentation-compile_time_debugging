@@ -1,0 +1,3 @@
+src/cpp26_constexpr_exceptions_uncaught_fail.cpp:24:41: error: uncaught exception 'ParseError{std::string_view{16, ((const char*)"expected a digit")}, 2}'
+   24 | constexpr int year = parse_digits("20x6");   // ... otherwise: compile error, not terminate()
+      |                                         ^

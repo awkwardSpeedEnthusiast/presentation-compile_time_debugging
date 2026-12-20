@@ -1,0 +1,78 @@
+\section[Walls of text]{Huge Error Messages (\cpp{}98--17)}
+
+\subsection[The wall]{The wall of text}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\dots{} how!?}
+  \errtextfit[firstline=1,lastline=70]{err_unordered_hash}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}[fragile]{Coping as a consumer: find \emph{your} path in the wall}
+  \begin{enumerate}
+    \item Look at the \alert{first} \texttt{error:} line only; ignore the rest at first (\texttt{-Wfatal-errors}).
+    \item \alert{Search for your own files} in the message --- that is where the cause is:
+  \end{enumerate}
+  \begin{lstlisting}[style=ctdshell]
+g++ -std=c++17 main.cpp 2>&1 | grep -nE "error|required from here|src/"
+  \end{lstlisting}
+  \begin{enumerate}\setcounter{enumi}{2}
+    \item GCC: the \texttt{required from here} line that points into \emph{your} code is the culprit;
+          Clang: read the \texttt{in instantiation of} notes bottom-up.
+    \item Try the other compiler; reduce the problem in Compiler Explorer.
+  \end{enumerate}
+  \begin{alertblock}{When the template is \emph{yours}}
+    There is no ``your path in the library'' to search for: the message is \emph{only} wall.
+    Sorry, you're cooked --- unless the template defends itself.
+  \end{alertblock}
+\end{frame}
+\pnote{
+  \item This is the practical advice for 3rd-party templates (STL, Boost, \dots).
+  \item Punch line: for our own templates this does not help. Next section: let the template
+        talk to its users.
+}
+
+\subsection[static\_assert]{\texttt{static\_assert} as printf}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\texttt{static\_assert} as a message you control}
+  \cppsnip{static_assert_template_fail}
+  \errtext[lastline=5]{static_assert_template}
+  \vspace{-0.5ex}
+  \footnotesize{}Since C++11 (before: \code{BOOST_STATIC_ASSERT}). The message appears \alert{at the instantiation},
+  in \alert{your} words.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Print a type: the incomplete-type trick}
+  \cppsnip{show_type_fail}
+  \errtext{show_type}
+  \vspace{-0.5ex}
+  \footnotesize{}Poor man's \texttt{printf("\%s", type)}: \texttt{auto}, \texttt{decltype}, deduced template arguments, \dots
+  made visible. Clang prints the type even more readably.
+\end{frame}
+\pnote{
+  \item When you do not know what \texttt{auto} deduced: make the compiler print it.
+  \item Also works for \texttt{show\_type<T>} inside templates to see which T arrived.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Fire only on instantiation: \texttt{always\_false}}
+  \begin{columns}[T]
+    \column{0.60\linewidth}
+      \cppsnip{always_false_fail}
+    \column{0.37\linewidth}
+      \cppsnip{static_assert_false_cpp23_fail}
+      \begin{block}{C++23 (P2593)}
+        \code{static_assert(false, ...)} in a discarded branch is no longer ill-formed:
+        no helper needed (GCC 13+, Clang 17+).
+      \end{block}
+  \end{columns}
+  \vspace{0.5ex}
+  A ``terminal'' \code{else} branch with a readable message instead of a wall of overload errors.
+\end{frame}
+\pnote{
+  \item Pattern for \texttt{if constexpr} chains: the last branch says "unsupported type".
+  \item Before C++23 the condition had to depend on T due to the translation process of templates, 
+        hence the always\_false helper.
+}

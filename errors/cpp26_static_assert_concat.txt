@@ -1,0 +1,8 @@
+src/cpp26_static_assert_concat_fail.cpp: In instantiation of 'struct Packet<std::array<char, 64> >':
+src/cpp26_static_assert_concat_fail.cpp:18:30:   required from here
+   18 | Packet<std::array<char, 64>> too_big;
+      |                              ^~~~~~~
+src/cpp26_static_assert_concat_fail.cpp:11:29: error: static assertion failed: Packet<T>: sizeof(T) must be <= 16, but is 64
+   11 |     static_assert(sizeof(T) <= 16,
+      |                   ~~~~~~~~~~^~~~~
+  * the comparison reduces to '(64 <= 16)'

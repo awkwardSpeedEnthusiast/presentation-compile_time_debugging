@@ -1,0 +1,15 @@
+static_assert_template_fail.cpp: In instantiation of 'class RingBuffer<Handle, 6>':
+static_assert_template_fail.cpp:23:23:   required from here
+static_assert_template_fail.cpp:12:24: error: static assertion failed: RingBuffer<T,N>: T must be default constructible
+   12 |     static_assert(std::is_default_constructible_v<T>,
+      |                   ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+static_assert_template_fail.cpp:12:24: note: 'std::is_default_constructible_v<Handle>' evaluates to false
+static_assert_template_fail.cpp:14:42: error: static assertion failed: RingBuffer<T,N>: N must be a power of two
+   14 |     static_assert(N > 0 && (N & (N - 1)) == 0,
+      |                            ~~~~~~~~~~~~~~^~~~
+static_assert_template_fail.cpp:14:42: note: the comparison reduces to '(4 == 0)'
+static_assert_template_fail.cpp:16:22: error: could not convert '<brace-enclosed initializer list>()' from '<brace-enclosed initializer list>' to 'Handle'
+   16 |     std::array<T, N> data_{};
+      |                      ^~~~~
+      |                      |
+      |                      <brace-enclosed initializer list>

@@ -1,0 +1,70 @@
+\section[Concepts]{Concepts (\cpp{}20)}
+
+\subsection[Build-up]{One big concept}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}[fragile]{Concepts: requirements as part of the interface}
+  \begin{itemize}
+    \item Names a set of requirements 
+    \item Checked \alert{at the call site}
+    \item The STL ships many: \code{std::integral}, \code{std::copyable}, \code{std::totally_ordered},
+          \code{std::invocable}, \code{std::ranges::random_access_range}, \dots
+    \item Three ways to use one:
+  \end{itemize}
+  \begin{lstlisting}[style=ctdcode]
+template <std::integral T> T twice(T x);                   // constrained parameter
+template <typename T> requires std::integral<T> T twice(T x); // requires clause
+auto twice(std::integral auto x);                          // abbreviated template
+  \end{lstlisting}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Building one big concept}
+  \only<1>{\textbf{1.} Reuse \alert{STL concepts}\par\cppsnip{concept_1_stl}}
+  \only<2>{\textbf{2.} Requirements on \alert{operations}\par\cppsnip{concept_2_operations}}
+  \only<3>{\textbf{3.} Requirements on \alert{methods and their arguments}\par\cppsnip{concept_3_methods}}
+  \only<4>{\textbf{4.} Requirements on \alert{return types}\par\cppsnip{concept_4_return_types}}
+  \only<5>{\textbf{5.} Requirements on \alert{member fields and aliases}\par\cppsnip{concept_5_members}}
+  \only<5>{\footnotesize Note: \code{std::as_const(s).id} is an expression, so its type is \code{const int&} --- use
+           \code{convertible_to}, not \code{same_as}.}
+\end{frame}
+\pnote{
+  \item Step 2: operation on the type. Step 3: method exists and accepts these arguments.
+        Step 4: return type via compound requirement. Step 5: member alias, nested requirement, field, static member.
+  \item Pitfall on the last step: member access in a compound requirement yields a reference.
+}
+
+\subsection[Errors \& limits]{Errors and limits}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{What the error looks like with the concept}
+  \cppsnip[basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont]{concept_use_fail}
+  {\setlength{\ctderrheight}{0.42\textheight}\errtextfit[lastline=32]{concept_use}}
+\end{frame}
+\pnote{
+  \item Compare with the wall of text: the message says which requirement of \texttt{Sensor} failed.
+  \item GCC lists each failed requirement; \texttt{-fconcepts-diagnostics-depth=2} gives more detail.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{The catch: concepts only help if they are used}
+  \begin{itemize}
+    \item Checks the \emph{declared} requirements, not the template body: if the body needs more
+          than the concept says, the old-style error is back.
+    \item Over-constrained = users blocked; several constrained overloads $\Rightarrow$ ``no matching function''
+          listing \emph{every} candidate.
+    \item Syntax only: \code{std::regular}-style semantics are documentation, not checked.
+    \item Not free: constraint checking costs compile time; deep concept chains produce deep diagnostics.
+    \item \alert{Opt-in}: an unconstrained template still produces the wall of text.
+          \emph{You} must add the constraint to your templates --- and keep it up to date.
+    \item \alert{Your 3rd-party library must have used them}; you can only hope (and complain/contribute).
+  \end{itemize}
+  \begin{exampleblock}{Take-away}
+    Awesome feature --- but it needs the \alert{discipline to use it in your own templates} and the
+    \alert{hope that library authors did}.
+  \end{exampleblock}
+\end{frame}
+\pnote{
+  \item Be fair: concepts are great where they exist (ranges, std::format, \dots), but they never fix
+        unconstrained code.
+}

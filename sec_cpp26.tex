@@ -1,0 +1,193 @@
+\section[\cpp{}26]{New in \cpp{}26}
+
+\subsection[Overview]{Overview}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\cpp{}26 tools for compile-time debugging}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{@{}L{0.30\linewidth}L{0.15\linewidth}cc>{\raggedright\arraybackslash}X@{}}
+    \hdrcell{Feature} & \hdrcell{Paper} & \hdrcell{GCC} & \hdrcell{Clang} & \hdrcell{Helps with} \\
+    \texttt{=delete("reason")}       & P2573 & 15 & 19 & say \emph{why} an overload is gone \\
+    \texttt{static\_assert} message  & P2741 & 14 & 17 & computed messages \\
+    pack indexing                    & P2662 & 15 & 19 & no recursion for \texttt{Ts...[N]} \\
+    reflection \texttt{\refl}, \texttt{std::meta} & P2996 & 16 & -- & print names/types in messages \\
+    \texttt{template for}            & P1306 & 16 & -- & iterate without recursion \\
+    \texttt{constexpr} exceptions    & P3068 & 16 & -- & diagnostics from constant evaluation \\
+  \end{tabularx}
+  \vspace{1ex}
+  \begin{alertblock}{State of the compilers (Dec.\ 2026)}
+    The standard is not released yet. \alert{GCC 16.2} supports (almost) everything shown here;
+    Clang 23 and MSVC lack reflection, \texttt{template for} and \texttt{constexpr} exceptions.
+    Versions in the table: first release with the feature, please check the compiler-support table on cppreference.
+  \end{alertblock}
+\end{frame}
+
+\subsection[delete(reason)]{\texttt{delete} with reason}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\texttt{=delete("reason")}}
+  \cppsnip{cpp26_delete_reason_fail}
+  \errtext{cpp26_delete_reason}
+  \vspace{-0.5ex}
+  \footnotesize{}Rule of thumb: every \code{= delete} that is \emph{not} obvious deserves a reason --- the
+  next developer hits the error, not the comment.
+\end{frame}
+\pnote{
+  \item (1.5 min) Two typical cases: non-copyable resource owner and an overload deleted to catch implicit conversions.
+  \item Show the error text: the reason string is part of the diagnostic.
+  \item Works for member functions, free functions and templates.
+}
+
+\subsection[static\_assert]{Improved \texttt{static\_assert}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\texttt{static\_assert} with a computed message}
+  \cppsnip{cpp26_static_assert_concat_fail}
+  \errtext{cpp26_static_assert_concat}
+  \vspace{-0.5ex}
+  \footnotesize{}The message is any expression with constant \code{size()} and \code{data()}: concatenate pieces,
+  include values (\code{sizeof(T)}). \code{std::string} does not work (its buffer is gone) --- see appendix for the
+  small \code{fixed_string} helper.
+\end{frame}
+\pnote{
+  \item Before C++26 the message had to be a string literal: you could say "too big" but not "too big: 64".
+  \item The helper type is only 30 lines; it is in the appendix and in src/fixed\_string.hpp.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Reflection in the message: name the culprit}
+  \cppsnip[basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont]{cpp26_static_assert_reflect_fail}
+  \errtext{cpp26_static_assert_reflect}
+\end{frame}
+\pnote{
+  \item \texttt{\^{}\^{}T} reflects the type; \texttt{nonstatic\_data\_members\_of} enumerates members;
+        \texttt{[: ... :]} splices the member's type back; \texttt{identifier\_of} / \texttt{display\_string\_of} give names.
+  \item The error now names the member and the type, not just "constraint not satisfied".
+  \item Needs GCC 16.2 with \texttt{-freflection}.
+}
+
+\subsection[constexpr throw]{\texttt{constexpr} exceptions}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Before: errors in constant evaluation}
+  \cppsnip{constexpr_before_fail}
+  \errtext{constexpr_before}
+  \vspace{-0.5ex}
+  \footnotesize{}The only ``message'' is the \emph{name} of a function that cannot be called --- and no way to
+  recover or add values.
+\end{frame}
+\pnote{
+  \item The old trick: call a non-constexpr function to force an error. Output is real g++ 13.3.
+  \item Alternative was an assert-like macro: not usable in consteval contexts either.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\cpp{}26: define, throw and catch}
+  \cppsnip{cpp26_constexpr_exceptions_define}
+\end{frame}
+\pnote{
+  \item Any constexpr type can be thrown; the exception is created, thrown and caught \emph{at compile time}.
+  \item Rule: it must not escape the constant evaluation, otherwise it becomes a diagnostic (next slide).
+  \item Exceptions are not required in the final binary: this is purely a compile-time tool.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Uncaught: the exception becomes the diagnostic}
+  \cppsnip{cpp26_constexpr_exceptions_uncaught_fail}
+  \errtext{cpp26_constexpr_uncaught}
+  \vspace{-0.5ex}
+  \footnotesize{}Validate configuration, format strings, tables, \dots at compile time with \emph{normal} control flow --- and a
+  message with values and positions.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{The standard library already does it: \texttt{std::meta::exception}}
+  \cppsnip{cpp26_meta_exception_fail}
+  \errtext{cpp26_meta_exception}
+  \vspace{-0.5ex}
+  \cppsnip{cpp26_meta_exception_catch}
+\end{frame}
+\pnote{
+  \item Reflection queries throw \texttt{std::meta::exception} when misused, e.g.\ \texttt{is\_void\_type}
+        on the reflection of a function.
+  \item You can catch it to turn a hard error into a fallback; \texttt{what()} / \texttt{from()} describe the misuse.
+}
+
+\subsection[template for]{\texttt{template for}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Recursion: what does it cost?}
+  \begin{columns}[T]
+    \column{0.50\linewidth}
+      \cppsnip[basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont]{bench_recursive}
+    \column{0.47\linewidth}
+      \small
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}rrrrr@{}}
+        \hdrcell{N} & \hdrcell{time} & \hdrcell{memory} & \hdrcell{time} & \hdrcell{memory} \\
+        10  & 0.03\,s & $\approx$10\,MB &  0.7\,s & $\approx$ 123\,MB \\
+        20  & 0.04\,s & $\approx$20\,MB &  0.7\,s & $\approx$ 123\,MB \\
+        40  & 0.44\,s & $\approx$92\,MB &  0.7\,s & $\approx$ 123\,MB \\
+        60  & 4.7\,s & $\approx$322\,MB &  0.7\,s & $\approx$ 123\,MB \\
+        100 & >20\,s & - &  0.75\,s & $\approx$ 124\,MB \\
+      \end{tabular}
+      \par\smallskip
+      {\scriptsize g++ 13.3, \texttt{-fsyntax-only -ftime-report -fmem-report}}
+  \end{columns}
+  \begin{alertblock}{Terminology}
+    \alert{Super-linear} (here $\approx N^{3}$--$N^{4}$), \emph{not} exponential: instantiations are memoized.
+    Exponential only appears with \emph{branching} recursion that is not memoized (e.g.\ \texttt{constexpr} evaluation).
+    Plus: \texttt{-ftemplate-depth} (default 900).
+  \end{alertblock}
+\end{frame}
+\pnote{
+  \item My own observation: 10 fine, 20 slow, 60 killed the machine; the cause is how fast the types
+        and signatures grow per level, not a single exponential.
+  \item If someone objects to "exponential": say super-linear, measure your own case with \texttt{-ftime-report} /
+        \texttt{-ftime-trace}.
+  \item Benchmark source: src/bench\_recursive.cpp; run with \texttt{-DN=...}.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Recursion: the error is a chain, one level per element}
+  \cppsnip[basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont]{tuple_print_recursive_fail}
+  {\setlength{\ctderrheight}{0.40\textheight}\errtextfit[firstline=1,lastline=60]{tuple_print_recursive}}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\texttt{template for}: one body, expanded N times}
+  \cppsnip{cpp26_template_for_tuple_fail}
+  \errtext{cpp26_template_for_tuple}
+  \vspace{-0.5ex}
+  \footnotesize{}GCC reports the failing expansion as \emph{``In instantiation of 'template for' iteration $k$''}.
+\end{frame}
+\pnote{
+  \item The error mentions the iteration instead of a nested chain.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{\texttt{template for}: what it is --- and what it is not}
+  \begin{itemize}
+    \item An \alert{expansion statement} (P1306): the body is instantiated once per element, in one scope, with the
+          loop variable possibly of a \emph{different type} in each expansion --- unrolled at compile time.
+    \item Iterates over: braced lists, arrays, tuple-like objects, packs, and constant ranges
+          (e.g.\ reflection results via \code{std::define_static_array}).
+    \item Not a runtime loop; \code{constexpr} loop variables allowed: \code{template for (constexpr auto m : ...)}.
+    \item Compared with recursion: \alert{no new function template/type per element}, no \code{-ftemplate-depth}
+          limit, far less memory --- and diagnostics that name the expansion.
+  \end{itemize}
+\end{frame}
+\pnote{
+  \item The wording: "expansion statement", not "constexpr for". The main motivation was iterating tuples/ranges,
+        the side effect is that recursion becomes unnecessary.
+  \item Honest limit: it removes depth and bloat; the message is only better because the code is less nested.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Another recursion killer: pack indexing}
+  \cppsnip{cpp26_pack_indexing}
+  \vspace{-0.5ex}
+  \footnotesize{}\code{Ts...[I]} and \code{args...[I]} (P2662) replace the classic ``get the N-th element'' recursion
+  --- no helper templates, no instantiation chain.
+\end{frame}

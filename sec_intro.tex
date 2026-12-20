@@ -1,0 +1,48 @@
+\section[Intro]{Introduction}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{About me}
+  \textbf{Katharina Ehrhardt} \hfill \emph{Software Engineer, IABG}
+  \begin{itemize}
+    \item Physicist by training
+    \item Writing C++ Applications since 2003
+    \item Software Engineer / Software Architect 
+    \item 25 Years / 6 Companies / Private
+  \end{itemize}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{Find me}
+        GitHub: \texttt{github.com/}\textbf{awkwardSpeedEnthusiast}/ \\
+      \end{block}
+    \column{.1\linewidth}
+    \column{0.4\linewidth}
+      \begin{block}{Perspective of this talk}
+        \cpp{} \alert{application} developer: I \emph{use} templates, I mostly do not write libraries.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Scope and ground rules}
+  \begin{itemize}
+    \item Every example is a stand-alone file in \texttt{src/}; failing ones are named \texttt{*\_fail.cpp}
+          and start with a header comment (compiler, flags, expected result).
+    \item Compiler output on the slides was produced with \alert{g++ 13.3} (\cpp{}98--20) and
+          \alert{g++ 16.2} (\cpp{}26).
+  \end{itemize}
+  \begin{alertblock}{Which compiler?}
+    Error messages differ in expressiveness.\\
+    \alert{GCC} 16.2: \cpp{}26 reflection, \texttt{template for} and \texttt{constexpr} exceptions\\
+    \alert{Clang 23}: most expressive diagnostics, least memory \& compile-time\\
+    \alert{MSVC 19.55}: \\
+  \end{alertblock}
+  \begin{exampleblock}{Red thread}
+    Compile-time debugging $=$ shrinking the distance between the \emph{cause} of an error and the \emph{message}.
+  \end{exampleblock}
+\end{frame}
+\pnote{
+  \item the examples are in the repository; nobody needs to copy code from slides.
+  \item Clang vs.\ GCC: neither is always better, but Clang's "candidate not viable" notes and type diffs are
+        usually easier to read.
+  \item C++26 is not officially released yet; GCC 16.2 is the only compiler with all the features shown.
+}

@@ -1,0 +1,10 @@
+pragma_message.cpp:11:73: note: '#pragma message: FEATURE_FAST_PATH is off - using the generic code path'
+   11 | #pragma message("FEATURE_FAST_PATH is off - using the generic code path")
+      |                                                                         ^
+pragma_message.cpp: In function 'void caller()':
+pragma_message.cpp:22:12: warning: 'void process(const T&) [with T = double]' is deprecated: slow generic path instantiated for this T - add a specialization [-Wdeprecated-declarations]
+   22 |     process(2.5);    // warning: 'process<double>' is deprecated: slow generic path ...
+      |     ~~~~~~~^~~~~
+pragma_message.cpp:16:6: note: declared here
+   16 | void process(const T&) { std::cout << "generic\n"; }
+      |      ^~~~~~~

@@ -1,0 +1,20 @@
+\section[Take-aways]{Take-aways}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Take-aways}
+  \begin{enumerate}
+    \item Compile-time debugging often means \alert{shrinking the distance} between the cause and the message.
+    \item \textbf{Consumer of templates:} first \texttt{error:}, search \emph{your} path, try Clang;
+          \texttt{static\_assert} is your printf.
+    \item Make the compiler complain \alert{early}, \alert{locally}, and in \alert{your words}.
+    \item \textbf{Concepts:} awesome --- but only if they are \alert{actually used}: be disciplined in your own templates,
+          and hope your libraries are.
+    \item \textbf{\cpp{}26:} reasons for \texttt{delete}, computed \texttt{static\_assert} messages, \texttt{constexpr}
+          exceptions and \texttt{template for} make \emph{your} code talk and make recursion unnecessary.
+    \item Compilers crash, too: keep the output, reduce, report.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Questions?}
+    \footnotesize Thank you!\hfill GitHub: \texttt{github.com/}\textbf{awkwardSpeedEnthusiast} \hfill
+  \end{block}
+\end{frame}

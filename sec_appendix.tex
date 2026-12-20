@@ -1,0 +1,137 @@
+\section[Appendix]{Appendix}
+
+\subsection[More]{More output}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Non-fatal output: \texttt{\#pragma message} and \texttt{[[deprecated]]}}
+  \cppsnip[basicstyle=\ttfamily\fontsize{5.5}{6.5}\selectfont]{pragma_message}
+  \errtext[lastline=8]{pragma_message}
+\end{frame}
+\pnote{
+  \item (candidate for the appendix) Output without failing the build: trace which configuration or
+        template path is compiled.
+  \item Deprecated + a message is a cheap way to find out whether an overload is instantiated.
+  \vspace{-0.5ex}
+  \footnotesize{}Good for ``which branch of my \texttt{\#if} / which overload did the compiler pick?''.
+}
+
+\subsection[Flags]{Compiler flags}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Flags that help against wall and crash}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}L{0.27\linewidth}L{0.40\linewidth}X@{}}
+    \hdrcell{Purpose} & \hdrcell{GCC} & \hdrcell{Clang} \\
+    stop at the first error             & \texttt{-Wfatal-errors}                    & \texttt{-ferror-limit=1} \\
+    shorter / longer template backtrace & \texttt{-ftemplate-backtrace-limit=N}      & same \\
+    show full types, no ``\dots''       & \texttt{-fno-elide-type}                   & same \\
+    type differences as a tree          & \texttt{-fdiagnostics-show-template-tree}  & same \\
+    more concept-failure detail         & \texttt{-fconcepts-diagnostics-depth=N}    & -- \\
+    instantiation depth                 & \texttt{-ftemplate-depth=N}                & same \\
+    constant-evaluation limits          & \texttt{-fconstexpr-depth=N}, \texttt{-fconstexpr-ops-limit=N}, \texttt{-fconstexpr-loop-limit=N} & \texttt{-fconstexpr-depth=N}, \texttt{-fconstexpr-steps=N} \\
+    where does compile time go?         & \texttt{-ftime-report}                     & \texttt{-ftime-trace} \\
+    keep preprocessed source            & \texttt{-save-temps}                       & same \\
+    report an ICE                       & \url{https://gcc.gnu.org/bugs/}            & reproducer script (automatic) \\
+    \cpp{}26 reflection                 & \texttt{-std=c++26 -freflection}           & -- \\
+  \end{tabularx}
+  \par\smallskip
+  {\tiny Check \texttt{--help} of your compiler version; flag names and defaults change between releases.}
+\end{frame}
+\pnote{
+  \item Backup slide for questions. Verify the flags against the installed compiler versions before the talk.
+}
+
+\subsection[Tools]{Tools}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Tools around the compiler}
+  \begin{itemize}
+    \item \textbf{Compiler Explorer} (godbolt.org): several compilers side by side, trunk builds, shareable links.
+    \item \textbf{C++ Insights}: shows what the compiler made of your code (instantiated templates, implicit conversions).
+    \item \textbf{cvise}: automatically reduces a failing or crashing file to a minimal reproducer.
+    \item \textbf{\texttt{-ftime-trace}} (Clang) + trace viewer / ClangBuildAnalyzer; \textbf{templight} for instantiation profiling.
+    \item \textbf{\texttt{static\_assert} / \texttt{consteval} tests}: unit tests that run during the build.
+  \end{itemize}
+\end{frame}
+\pnote{
+  \item Backup slide; mention only if asked "what do you use for compile time profiling?".
+}
+
+\subsection[Helper]{Helper code}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Helper: \texttt{fixed\_string} for \texttt{static\_assert} messages}
+  \hppsnip[basicstyle=\ttfamily\fontsize{5.2}{5.9}\selectfont]{fixed_string}
+\end{frame}
+\pnote{
+  \item Backup: the helper used on the "computed message" slide. A string is part of the type, so its length is a constant.
+}
+
+\subsection[References]{References}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{References}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    P2593 & Allowing \texttt{static\_assert(false)} in templates (\cpp{}23) \\
+    P2573 & \texttt{= delete("should have a reason");} \\
+    P2741 & User-generated \texttt{static\_assert} messages \\
+    P2662 & Pack indexing \\
+    P2996 & Reflection for \cpp{}26 \\
+    P1306 & Expansion statements (\texttt{template for}) \\
+    P3068 & Allowing exception throwing in constant evaluation \\
+  \end{tabularx}
+  \medskip
+  \begin{itemize}
+    \item Compiler support table: \texttt{en.cppreference.com/w/cpp/compiler\_support}
+    \item GCC Bugzilla: \texttt{gcc.gnu.org/bugzilla}\quad Compiler Explorer: \texttt{godbolt.org}
+    \item Examples and compiler output of this talk: \texttt{src/}, \texttt{errors/}
+  \end{itemize}
+\end{frame}
+
+\pnote{
+  \item (45 s, candidate for the appendix) Another place where we used to recurse: N-th type / N-th argument of a pack.
+}
+
+\subsection[Compiler crashes]{When the compiler crashes}
+
+\begin{frame}{ICEs with \texttt{template for} and reflection (GCC 16/17 Bugzilla)}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}rX@{}}
+    \hdrcell{PR} & \hdrcell{Summary (as reported)} \\
+    121654 & \texttt{template for} ICE when referencing a variable of the surrounding scope (\texttt{tsubst\_expr}) \\
+    121575 & ICE on structured binding to a parameter inside the body of an expansion statement \\
+    123726 & [reflection] ICE in \texttt{template for} with reflection on a local struct \\
+    124196 & ICE in \texttt{template for} using tuples and variadic templates (\texttt{gimple\_add\_tmp\_var}) \\
+    127131 & ICE calling a member function on the loop variable of a \texttt{template for} (valid code) \\
+    127147 & [reflection] ICE when splicing the reflection of a variably-modified type \\
+    127344 & [reflection] ICE in \texttt{make\_typename\_type} \\
+    127580 & ICE: reflection of function template with variadic parameters spliced in a generic lambda's \texttt{requires} \\
+    127619 & [reflection] ICE when \texttt{define\_static\_array} gets objects holding pointers to static strings \\
+  \end{tabularx}
+  \begin{alertblock}{Status}
+    Collected from public GCC Bugzilla / gcc-bugs mails
+  \end{alertblock}
+\end{frame}
+\pnote{
+  \item My own crash with GCC 16.2 (template/reflection) could not be reproduced and I have no screenshot --- that is the
+        lesson on the summary slide
+}
+
+\begin{frame}{Survival kit: when you see \texttt{internal compiler error}}
+  \begin{enumerate}
+    \item \alert{Keep the evidence}: screenshot / copy the full output, note compiler version and flags.
+    \item \texttt{-freport-bug} (GCC) or Clang's generated reproducer script, plus \texttt{-save-temps} for the
+          preprocessed \texttt{.ii} file.
+    \item \alert{Reduce}: \texttt{cvise} (or manual bisecting) until the code fits on one screen.
+    \item Try GCC trunk, Clang, and Compiler Explorer; search the bug tracker for the \emph{crash location}
+          (\texttt{in tsubst\_expr, at cp/pt.cc}).
+    \item Work around: restructure the code (e.g.\ copy outer variables into the loop, avoid structured bindings of
+          parameters in \texttt{template for}); report with the reduced source.
+  \end{enumerate}
+\end{frame}
+\pnote{
+  \item Reducing with cvise is the single most useful skill for ICEs.
+}

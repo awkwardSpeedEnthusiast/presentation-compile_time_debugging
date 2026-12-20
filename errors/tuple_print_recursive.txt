@@ -1,0 +1,28 @@
+src/tuple_print_recursive_fail.cpp: In instantiation of 'void foo_all(const std::tuple<_Elements ...>&) [with long unsigned int I = 2; Ts = {int, double, Opaque}]':
+src/tuple_print_recursive_fail.cpp:17:23:   recursively required from 'void foo_all(const std::tuple<_Elements ...>&) [with long unsigned int I = 1; Ts = {int, double, Opaque}]'
+   17 |         foo_all<I + 1>(t);                  // recursion: one new instantiation per element
+      |         ~~~~~~~~~~~~~~^~~
+src/tuple_print_recursive_fail.cpp:17:23:   required from 'void foo_all(const std::tuple<_Elements ...>&) [with long unsigned int I = 0; Ts = {int, double, Opaque}]'
+src/tuple_print_recursive_fail.cpp:24:12:   required from here
+   24 |     foo_all(std::tuple{1, 2.5, Opaque{}});  // 3rd element has no operator<<
+      |     ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/tuple_print_recursive_fail.cpp:16:12: error: no matching function for call to 'foo(std::__tuple_element_t<2, std::tuple<int, double, Opaque> >&)'
+   16 |         foo(std::get<I>(t));
+      |         ~~~^~~~~~~~~~~~~~~~
+  * there are 2 candidates
+    * candidate 1: 'void foo(int)'
+      src/tuple_print_recursive_fail.cpp:10:6:
+         10 | void foo(int);
+            |      ^~~
+      * no known conversion for argument 1 from 'std::__tuple_element_t<2, std::tuple<int, double, Opaque> >' {aka 'const Opaque'} to 'int'
+        src/tuple_print_recursive_fail.cpp:10:10:
+           10 | void foo(int);
+              |          ^~~
+    * candidate 2: 'void foo(double)'
+      src/tuple_print_recursive_fail.cpp:11:6:
+         11 | void foo(double);
+            |      ^~~
+      * no known conversion for argument 1 from 'std::__tuple_element_t<2, std::tuple<int, double, Opaque> >' {aka 'const Opaque'} to 'double'
+        src/tuple_print_recursive_fail.cpp:11:10:
+           11 | void foo(double);
+              |          ^~~~~~

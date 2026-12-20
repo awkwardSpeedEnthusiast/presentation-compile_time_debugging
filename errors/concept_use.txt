@@ -1,0 +1,32 @@
+concept_use_fail.cpp: In function 'int main()':
+concept_use_fail.cpp:38:16: error: no matching function for call to 'log_reading(BrokenSensor&)'
+   38 |     log_reading(b);
+      |     ~~~~~~~~~~~^~~
+concept_use_fail.cpp:27:6: note: candidate: 'template<class S>  requires  Sensor<S> void log_reading(S&)'
+   27 | void log_reading(S& sensor) { std::cout << sensor << ": " << sensor.read() << '\n'; }
+      |      ^~~~~~~~~~~
+concept_use_fail.cpp:27:6: note:   template argument deduction/substitution failed:
+concept_use_fail.cpp:27:6: note: constraints not satisfied
+concept_use_fail.cpp: In substitution of 'template<class S>  requires  Sensor<S> void log_reading(S&) [with S = BrokenSensor]':
+concept_use_fail.cpp:38:16:   required from here
+concept_use_fail.cpp:11:9:   required for the satisfaction of 'Sensor<S>' [with S = BrokenSensor]
+concept_use_fail.cpp:14:5:   in requirements with 'T s', 'std::ostream& os', 'std::size_t samples' [with T = BrokenSensor]
+concept_use_fail.cpp:15:14: note: the required expression '(os << s)' is invalid
+   15 |         { os << s } -> std::same_as<std::ostream&>;
+      |           ~~~^~~~
+concept_use_fail.cpp:16:16: note: the required expression 's.reset()' is invalid
+   16 |         s.reset();
+      |         ~~~~~~~^~
+concept_use_fail.cpp:17:20: note: the required expression 's.calibrate(samples)' is invalid
+   17 |         s.calibrate(samples);
+      |         ~~~~~~~~~~~^~~~~~~~~
+concept_use_fail.cpp:18:32: note: 'std::as_const(s).read()' does not satisfy return-type-requirement
+   18 |         { std::as_const(s).read() } -> std::floating_point;
+      |           ~~~~~~~~~~~~~~~~~~~~~^~
+concept_use_fail.cpp:20:18: note: nested requirement 'floating_point<typename T::value_type>' is not satisfied
+   20 |         requires std::floating_point<typename T::value_type>;
+      |         ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+concept_use_fail.cpp:22:14: note: the required expression 'T::unit' is invalid
+   22 |         { T::unit } -> std::convertible_to<const char*>;
+      |              ^~~~
+cc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail

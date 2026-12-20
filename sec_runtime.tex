@@ -1,0 +1,72 @@
+\section[Run vs.\ Compile]{Runtime vs.\ Compile-Time Debugging}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{An innocent example \dots}
+  \cppsnip{err_unordered_hash_fail}
+  \vspace{-0.5ex}
+  Same story for \code{std::map} without \code{operator<}, \code{std::sort} on a list, copying a
+  \code{vector<unique_ptr<T> >}, \dots
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Meet the wall of text \dots{}}
+  \errtextfit[firstline=1,lastline=80]{err_unordered_hash}
+  \begin{alertblock}{Result with g++ 13.3, \texttt{-std=c++17}}
+    164 lines, 32\,kB of text for a missing \code{std::hash<Employee>} --- the first line is not even
+    the most helpful one.
+  \end{alertblock}
+\end{frame}
+\pnote{
+  \item Do not read it. "Oh yes, I have seen this horror already."
+  \item The slide shows the first 80 of 164 lines, shrunk on purpose. 
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Debugging Toolset}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}L{0.455\linewidth}@{\hspace{0.02\linewidth}}L{0.5\linewidth}@{}}
+    \hdrcell{Runtime}                                     & \hdrcell{Compile time} \\
+    \addlinespace[2pt]
+    \textbf{Debugger:} breakpoints, stepping, watch       &
+      \only<2->{\textbf{No debugger} for template instantiation or \texttt{consteval}: read the diagnostic and its
+      template backtrace; \emph{C++ Insights} shows the instantiated code} \\ \midrule
+    \textbf{printf / logging}                             &
+      \only<3->{\texttt{static\_assert}, \texttt{\#pragma message}, \texttt{[[deprecated("...")]]}, incomplete-type
+      trick to print a type} \\ \midrule
+    \textbf{\texttt{assert}} (fires deep inside)          &
+      \only<4->{\textbf{Concepts} / \texttt{static\_assert}: fire \emph{at the call site}} \\ \midrule
+    \textbf{Sanitizers} (UBSan, ASan)                     &
+      \only<5->{UB in constant evaluation is a \emph{hard error} --- \texttt{constexpr} is a free sanitizer} \\ \midrule
+    \textbf{Profiler} (perf, gprof)                       &
+      \only<6->{\texttt{-ftime-report} (GCC), \texttt{-ftime-trace} (Clang), templight} \\ \midrule
+    \textbf{Crash} $\rightarrow$ core dump, backtrace     &
+      \only<7->{\textbf{ICE} $\rightarrow$ \texttt{-save-temps}, reduce with \emph{cvise}} \\ \midrule
+    \textbf{Unit tests}                                   &
+      \only<8->{\texttt{static\_assert} as test, ``compile-fail'' tests} \\
+  \end{tabularx}
+\end{frame}
+\pnote{
+  \item there is no stepping debugger for the compiler; everything is "read the output".
+  \item The tools in the right column (flags, cvise, C++ Insights, time trace) are in the appendix.
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{What is really different?}
+  \begin{itemize}
+    \item The program being debugged is the \alert{compiler's evaluation} of your templates; the only output is
+          the \alert{diagnostic}.
+    \item No state to inspect, no stepping: the only observables are \alert{types and values} you make visible.
+    \item Errors surface at the \alert{point of instantiation}, deep in library headers --- the cause is
+          often at your \emph{call site}, far away from the message.
+    \item Iteration is a recompile --- and a \emph{minimal reproducer} is worth more than any clever flag.
+  \end{itemize}
+  \begin{exampleblock}{Consequence}
+    Strategy: make the compiler complain \alert{early}, \alert{locally}, and in \alert{your words}.
+    \hfill(\texttt{static\_assert} $\rightarrow$ concepts $\rightarrow$ \cpp{}26 tools)
+  \end{exampleblock}
+\end{frame}
+\pnote{
+  \item The key sentence: the message appears where the template is \emph{instantiated},
+        not where the mistake was made.
+}

@@ -1,0 +1,31 @@
+% The Joys of Compile Time Debugging -- master file
+% Build:  pdflatex main.tex  (run twice: sidebar, frame counter)
+% Notes:  switch with \ctdnotes{off|pages} below.
+\documentclass[aspectratio=169,10pt,t]{beamer}
+\usepackage{ctdstyle}
+
+\ctdnotes{off}          % off | pages   (presenter notes, see ctdstyle.sty)
+
+\title[Compile-Time Debugging]{The Joys of Compile Time Debugging}
+\subtitle{A \cpp{} application developer's view, from \cpp{}98 to \cpp{}26}
+\author{Katharina Ehrhardt}
+\institute{IABG mbH}
+\date{22.\,Dec.\,2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\input{sec_intro}
+\input{sec_runtime}
+\input{sec_wall}
+\input{sec_concepts}
+\input{sec_cpp26}
+\input{sec_wrapup}
+
+\appendix
+\input{sec_appendix}
+
+\end{document}

@@ -1,0 +1,20 @@
+src/cpp26_delete_reason_fail.cpp: In function \'int main()\':
+src/cpp26_delete_reason_fail.cpp:19:16: error: use of deleted function \'Sensor::Sensor(const Sensor&)\': a Sensor owns a hardware handle - move it or share it via std::shared_ptr
+   19 |     Sensor b = a;       // error: reason is printed
+      |                ^
+src/cpp26_delete_reason_fail.cpp:9:5: note: declared here
+    9 |     Sensor(const Sensor&) =
+      |     ^~~~~~
+src/cpp26_delete_reason_fail.cpp:19:16: note: use \'-fdiagnostics-all-candidates\' to display considered candidates
+   19 |     Sensor b = a;       // error: reason is printed
+      |                ^
+src/cpp26_delete_reason_fail.cpp:20:15: error: use of deleted function \'void Sensor::set_rate(int)\': pass the rate in Hz as double; int used to mean milliseconds
+   20 |     a.set_rate(50);     // error: reason is printed
+      |     ~~~~~~~~~~^~~~
+src/cpp26_delete_reason_fail.cpp:13:10: note: declared here
+   13 |     void set_rate(int) =
+      |          ^~~~~~~~
+src/cpp26_delete_reason_fail.cpp:20:15: note: use \'-fdiagnostics-all-candidates\' to display considered candidates
+   20 |     a.set_rate(50);     // error: reason is printed
+      |     ~~~~~~~~~~^~~~
+      

@@ -1,0 +1,7 @@
+constexpr_before_fail.cpp:14:30:   in 'constexpr' expansion of 'digit_value(120)'
+constexpr_before_fail.cpp:10:37: error: call to non-'constexpr' function 'void parse_error_expected_a_digit()'
+   10 |         parse_error_expected_a_digit();       // the "diagnostic" is the function name
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+constexpr_before_fail.cpp:6:6: note: 'void parse_error_expected_a_digit()' declared here
+    6 | void parse_error_expected_a_digit();          // declared, deliberately not constexpr
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~

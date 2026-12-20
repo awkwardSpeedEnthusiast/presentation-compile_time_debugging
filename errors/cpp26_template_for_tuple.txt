@@ -1,0 +1,24 @@
+src/cpp26_template_for_tuple_fail.cpp: In instantiation of 'void print_all(const std::tuple<_Ts ...>&) [with Ts = {int, double, Opaque}]':
+src/cpp26_template_for_tuple_fail.cpp:23:14:   required from here
+   23 |     print_all(std::tuple{1, 2.5, Opaque{}});      // 3rd element has no operator<<
+      |     ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/cpp26_template_for_tuple_fail.cpp:16:12: error: no matching function for call to 'foo(const Opaque&)'
+   16 |         foo(element);
+      |         ~~~^~~~~~~~~
+  * there are 2 candidates
+    * candidate 1: 'void foo(int)'
+      src/cpp26_template_for_tuple_fail.cpp:10:6:
+         10 | void foo(int);
+            |      ^~~
+      * no known conversion for argument 1 from 'const Opaque' to 'int'
+        src/cpp26_template_for_tuple_fail.cpp:10:10:
+           10 | void foo(int);
+              |          ^~~
+    * candidate 2: 'void foo(double)'
+      src/cpp26_template_for_tuple_fail.cpp:11:6:
+         11 | void foo(double);
+            |      ^~~
+      * no known conversion for argument 1 from 'const Opaque' to 'double'
+        src/cpp26_template_for_tuple_fail.cpp:11:10:
+           11 | void foo(double);
+              |          ^~~~~~

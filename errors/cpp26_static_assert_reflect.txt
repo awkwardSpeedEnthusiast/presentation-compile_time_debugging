@@ -1,0 +1,8 @@
+src/cpp26_static_assert_reflect_fail.cpp: In instantiation of 'void check_serializable() [with T = Config]':
+src/cpp26_static_assert_reflect_fail.cpp:25:40:   required from here
+   25 | void use() { check_serializable<Config>(); }
+      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+src/cpp26_static_assert_reflect_fail.cpp:16:28: error: static assertion failed: Serializer: member 'handle' of Config has non-arithmetic type Member {aka const char*}
+   16 |         static_assert(std::is_arithmetic_v<Member>,
+      |                       ~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+  * 'std::is_arithmetic_v<const char*>' evaluates to false

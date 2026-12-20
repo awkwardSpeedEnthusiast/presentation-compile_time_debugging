@@ -1,0 +1,3 @@
+src/cpp26_meta_exception_fail.cpp:11:56: error: uncaught exception of type 'std::meta::exception'; 'what()': 'reflection does not represent a type'
+   11 | constexpr bool b = std::meta::is_void_type(^^not_a_type);   // ^^not_a_type is a function!
+      |
